@@ -65,7 +65,7 @@
     .btn.secondary { background: transparent; border:2px solid var(--purple); color: var(--purple); box-shadow:none; }
     .stats {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 20px; padding: 40px 6%; max-width: 1000px; margin: 0 auto; position: relative; z-index: 1;
+      gap: 20px; padding: 40px 6%; max-width: 1100px; margin: 0 auto; position: relative; z-index: 1;
     }
     .stat {
       background: var(--card); border: 1px solid var(--border); border-radius: 20px;
@@ -136,10 +136,7 @@
 </section>
 
 <section id="stats" class="stats">
-  <div class="stat"><div class="icon">🐰</div><div class="value">494</div><div class="label">بازیکنان آنلاین</div></div>
-  <div class="stat"><div class="icon">📝</div><div class="value">458,635</div><div class="label">ثبت‌نام</div></div>
-  <div class="stat"><div class="icon">⏱️</div><div class="value">26,876,059</div><div class="label">ساعت فعالیت کل</div></div>
-  <div class="stat"><div class="icon">📈</div><div class="value">131,868</div><div class="label">ساعت فعالیت این ماه</div></div>
+  <div id="stats-container"></div>
 </section>
 
 <section id="start" class="start-section">
@@ -181,6 +178,20 @@
 </footer>
 
 <script>
+  async function loadStats() {
+    try {
+      const res = await fetch('stats.json');
+      const data = await res.json();
+      document.getElementById('stats-container').innerHTML = `
+        <div class="stat"><div class="icon">🐰</div><div class="value">${data.online_players}</div><div class="label">بازیکنان آنلاین</div></div>
+        <div class="stat"><div class="icon">📝</div><div class="value">${Number(data.registered).toLocaleString('fa-IR')}</div><div class="label">ثبت‌نام</div></div>
+        <div class="stat"><div class="icon">⏱️</div><div class="value">${Number(data.total_hours).toLocaleString('fa-IR')}</div><div class="label">ساعت فعالیت کل</div></div>
+        <div class="stat"><div class="icon">📈</div><div class="value">${Number(data.monthly_hours).toLocaleString('fa-IR')}</div><div class="label">ساعت فعالیت این ماه</div></div>
+        <div class="stat"><div class="icon">💰</div><div class="value">${Number(data.total_wealth).toLocaleString('fa-IR')}</div><div class="label">مجموع ثروت</div></div>
+      `;
+    } catch(e) {}
+  }
+
   async function loadLeaderboard() {
     try {
       const res = await fetch('leaderboard.json');
@@ -206,10 +217,10 @@
         card.innerHTML = `<div class="name">${item.emoji} ${item.name}</div><div class="money">${Number(item.points).toLocaleString('fa-IR')} کاریتون</div>`;
         richList.appendChild(card);
       });
-    } catch(e) {
-      document.getElementById('lb-container').textContent = 'خطا در بارگذاری';
-    }
+    } catch(e) {}
   }
+
+  loadStats();
   loadLeaderboard();
 </script>
 </body>
